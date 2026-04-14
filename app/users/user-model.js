@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const config = require('../../config/config');
 const jwt = require('jsonwebtoken');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const userSchema = mongoose.Schema({
     email: {
@@ -48,7 +48,10 @@ userSchema.pre('save', async function (next) {
 });
 
 userSchema.methods.generateToken = function () {
-    return jwt.sign({ user: this }, config.jwtSecret);
+    return jwt.sign(
+        { id: this._id },   // ✅ only send user ID
+        config.jwtSecret
+    );
 };
 
 module.exports = mongoose.model('User', userSchema);

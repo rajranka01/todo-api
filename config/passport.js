@@ -1,28 +1,29 @@
 const passport = require('passport');
-const { Strategy, ExtractJwt } = require('passport-jwt');
+const { Strategy: JwtStrategy, ExtractJwt } = require('passport-jwt');
 const User = require('../app/users/user-model');
 const config = require('./config');
 
-const options = {
-  jwtFromRequest: ExtractJwt.fromHeader('authorization'),
-  secretOrKey: config.jwtSecret,
-};
-
 module.exports = () => {
-  passport.use(new Strategy(options, (jwtPayload, done) => {
-    User.findOne({ _id: jwtPayload.user._id })
-      .then((user) => {
-        if (user) {
-            // console.log(user);
-          done(null, user);
-        } else {
-          done(null, false);
-        }
-      })
-      .catch(e => done(e, false));
-  }));
-  return {
-    initialize: () => passport.initialize(),
-    authenticate: () => passport.authenticate('jwt', { session: false }),
-  };
+    const opts = {
+        jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+        secretOrKey: config.jwtSecret,
+    };
+
+    passport.use(
+        new JwtStrategy(opts, async (jwt_payload, done) => {
+            try {
+                const user = await User.findById(jwt_payload.id);
+
+                if (user) {
+                    return done(null, user);
+                } else {
+                    return done(null, false);
+                }
+            } catch (err) {
+                return done(err, false);
+            }
+        })
+    );
+
+    return passport; // ✅ VERY IMPORTANT
 };

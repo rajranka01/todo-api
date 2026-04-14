@@ -1,5 +1,5 @@
 const User = require('../users/user-model');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const config = require('../../config/config');
 const jwt = require('jsonwebtoken');
 const AppError = require('../helpers/AppError');

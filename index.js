@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const app = require('./config/express');
 const mongoose = require('mongoose');
 const logger = require('./config/logger')(module);
@@ -12,7 +14,8 @@ mongoose.Promise = global.Promise;
 
 // connect to mongodb
 mongoose.connect(dbUrl, {
-	useMongoClient: true,
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
 });
 
 mongoose.connection
